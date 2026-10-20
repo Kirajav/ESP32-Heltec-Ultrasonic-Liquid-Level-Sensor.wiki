@@ -14,6 +14,30 @@ Investigación del calentamiento del Heltec WiFi Kit 32 y medición, a 100 muest
 | CP2102 (USB-serial) | 35.0 °C y subiendo | 31.2 °C | |
 | Al tacto | "quema" | tibio | |
 
+### Temperaturas medidas
+
+Termopar tipo K de varilla con un Fluke 179, apoyado en cada chip unos 3 minutos. La varilla es gruesa y le roba calor al chip, así que las temperaturas reales de unión son algo mayores. Lo que importa aquí es la comparación: se midió igual antes y después. Heltec con la pantalla apagada, en una caja de cartón al aire libre del cuarto.
+
+| Punto | 3.3.4 | 3.4.0 |
+|---|---|---|
+| Aire junto a la placa | 21.2 °C | 22.7 °C |
+| ESP32-D0WDQ6 | 37.2 °C, subiendo lentamente | 29.1 °C, subiendo muy lentamente |
+| Flash Winbond 25Q32 | 33.1 °C, subiendo lentamente | 29.6 °C, subiendo muy lentamente |
+| CP2102 (USB-serial) | 35.0 °C, subiendo lentamente | 31.2 °C, estable |
+| Componente con manchas de flux (junto al cristal "A729N") | 29.7 °C, subiendo | — |
+| ESP32 sobre el ambiente | **+16.0 °C** | **+6.4 °C** |
+| Sensación al tacto | el ESP32 "quema" | tibio |
+
+El componente manchado estaba más frío que el ESP32, así que no disipa de más: las manchas ámbar son residuo de flux de fábrica, no una quemadura. El sensor interno del ESP32 (`temp_c` en `/api/status`) tiene un desfase propio de cada chip; con 3.4.0 marca 30–39 °C según la actividad de la radio.
+
+### Voltaje
+
+| | 3.3.4 | 3.4.0 |
+|---|---|---|
+| VBUS promedio en reposo (cargador de 5.2 V) | 5.194 V con 0.160 A | 5.223 V con 0.059 A |
+
+La caída de 29 mV entre los dos casos, con 101 mA de diferencia, equivale a ~0.29 Ω de resistencia en el cable, los conectores y el shunt del FNB58. Es despreciable para el ESP32, pero conviene tenerla en cuenta con cables largos, como el de un tinaco en la azotea.
+
 ![Corriente promedio por estado](https://raw.githubusercontent.com/wiki/Kirajav/ESP32-Heltec-Ultrasonic-Liquid-Level-Sensor/images/promedios_por_estado.svg)
 
 ## De dónde sale el ahorro
