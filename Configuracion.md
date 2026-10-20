@@ -67,7 +67,7 @@ Servidores NTP: `pool.ntp.org`, `time.nist.gov`, `mx.pool.ntp.org`. Se resincron
 | `network` / `net` | IP, máscara, gateway, DNS, MAC, canal, hostname |
 | `config` | Parámetros del sensor e intervalos |
 | `monitor` / `mon` | Lectura cada 5 s con el detalle de las muestras (toggle) |
-| `instalar` / `install` | Modo instalación: distancia RAW grande en la OLED (toggle) |
+| `instalar` / `install` | Modo instalación: distancia cruda ~1/s en OLED, WebSerial y Serial, sin filtro ni cálculos (toggle). También en `http://[IP]/instalacion` |
 | `calibrar` / `calibrate` | Guarda la última distancia como fondo (contenedor vacío) |
 | `llenar` / `filling` | Fuerza el modo llenado; se desactiva solo a los 2 min (toggle) |
 | `restart` / `reboot` | Reinicia |

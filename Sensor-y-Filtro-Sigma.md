@@ -74,7 +74,7 @@ La fórmula supone **sección constante** (tinaco cilíndrico vertical, IBC). Pa
 | Llenando | `filling_interval` |
 | Vaciando | `draining_interval` |
 | Monitor de WebSerial | 5 s |
-| Modo instalación | continuo (cada lectura ≈ 6 s) |
+| Modo instalación | ~1 s: distancia **cruda** (mediana de 5 muestras a 60 ms, sin filtro). Al salir se borra el estado del filtro y se lee de inmediato |
 
 La primera lectura se hace **al arrancar** (desde 3.4.0).
 

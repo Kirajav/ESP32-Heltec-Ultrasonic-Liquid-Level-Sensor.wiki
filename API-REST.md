@@ -112,7 +112,15 @@ Responde `{"success":true,"distance":98.4,"previousMaxHeight":97.0,...}`.
 
 ### `POST /api/installation-mode` — sensor (toggle)
 
-Alterna el modo instalación: muestra la distancia RAW grande en la OLED y por WebSerial, sin MQTT ni detección de flujo. Responde `{"installationMode":true,...}`.
+Alterna el modo instalación, pensado para montar el sensor:
+
+- Mide la **distancia cruda** ~1 vez por segundo: mediana de 5 muestras rápidas, sin spike guard, sigma ni estabilidad.
+- No calcula litros, no detecta flujo y no publica a MQTT.
+- Mientras está activo, `GET /api/sensor-data` reporta solo `distancia`, con `estadoSensor` en `Esperando`, `Instalacion` o `Sin eco`.
+- `POST /api/calibrate-bottom` usa la distancia cruda actual.
+- Al salir, borra el estado del filtro y hace una lectura normal de inmediato.
+
+Responde `{"installationMode":true,...}`. La página `/instalacion` usa estos mismos endpoints.
 
 ## Pantalla
 
@@ -181,5 +189,6 @@ Campos: `brokerHost`, `brokerPort`, `username`, `password`, `deviceName` y `enab
 |---|---|
 | `/` | Dashboard (modo sensor) o portal (modo AP) |
 | `/espnow-manager`, `/espnow_dashboard` | Administración ESP-NOW y dashboard multi-sensor |
+| `/instalacion` | Modo instalación: distancia cruda grande a ~1 lectura/s, registro, botones para activar/salir y calibrar el fondo. Embebida en el firmware |
 | `/update` | ElegantOTA. API: `GET /ota/start?mode=fr&hash=<md5>` y `POST /ota/upload` (multipart `file`) |
 | `/webserial` | Consola remota. Ver [[Configuración|Configuracion]] |

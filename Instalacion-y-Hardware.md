@@ -66,8 +66,18 @@ Para volver al portal: **doble reset** (dos pulsaciones de RST en menos de 10 s)
 | WebSerial (consola) | `http://[IP]/webserial` |
 | Administración ESP-NOW | `http://[IP]/espnow-manager` |
 | Dashboard multi-sensor | `http://[IP]/espnow_dashboard` |
+| Instalación (distancia cruda ~1/s) | `http://[IP]/instalacion` |
 
 El hostname mDNS también funciona: `http://[hostname].local`.
+
+## Montaje en el contenedor
+
+1. Abre `http://[IP]/instalacion` en el teléfono y pulsa **Activar modo instalación**. También sirve el botón del dashboard o el comando `instalar` en WebSerial.
+2. Posiciona la sonda con la distancia cruda a la vista, que se actualiza ~1 vez por segundo en la página, la OLED y WebSerial. En este modo no se calculan litros ni se publica a Home Assistant.
+3. Con el contenedor **vacío**, pulsa **Calibrar fondo con esta distancia**.
+4. Pulsa **Salir**: se borra el estado del filtro y se hace una lectura normal de inmediato.
+
+Para **cambiar el sensor o la sonda**, desconecta primero la alimentación. Después elige el modelo en el dashboard y vuelve a calibrar si cambió el montaje.
 
 ## Actualizaciones OTA
 
