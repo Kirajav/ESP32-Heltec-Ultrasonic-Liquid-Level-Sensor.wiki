@@ -30,6 +30,9 @@ GND ─────────────────┴───────�
 
 Notas de hardware:
 
+- **El divisor tiene orientación.** La resistencia **chica en serie** (Echo → 1 kΩ → GPIO 13) y la **grande a GND** (GPIO 13 → 2–2.2 kΩ → GND), para que lleguen 3.3–3.4 V. Al revés solo llegan ~1.6 V: el ESP32 lo detecta a veces sí y a veces no, y se pierden ecos.
+- **AJ-SR04M:** su orden de pines está impreso en la cara de soldaduras (`5V · RX/Trig · TX/Echo · GND`). Verifícalo siempre en la placa: invertir 5V y GND calienta el módulo. Con R19 sin soldar trabaja en modo 1 (trigger/echo).
+
 - **GPIO 12 es un pin de arranque (MTDI)**: si algo lo mantiene en alto durante el reset, el ESP32 configura la flash a 1.8 V y no arranca. El TRIG del HC-SR04 no lo hace, pero tenlo presente si cambias de sensor.
 - El HC-SR04 **no es impermeable**: en un tinaco cerrado la condensación corroe su placa. Barnízala (sin tapar la malla de los transductores) o déjala fuera del tinaco con solo los transductores dentro.
 - En tinacos cerrados aparecen **ecos múltiples** (rebotes agua ↔ tapa ↔ paredes) cuando el agua está a pocos centímetros del sensor. El firmware los filtra; ver [[Sensor y filtro sigma|Sensor-y-Filtro-Sigma]].
