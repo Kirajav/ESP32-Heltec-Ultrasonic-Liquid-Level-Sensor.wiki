@@ -25,6 +25,6 @@ Versión documentada: **3.4.0**. Cambios por versión en el [CHANGELOG](https://
 | MCU | ESP32-D0WDQ6 (Heltec WiFi Kit 32 V1), CPU a 80 MHz |
 | Sensor | HC-SR04 (recomendado) o JSN-SR04T / AJ-SR04M / US-100 / A02YYUW |
 | Pines | TRIG GPIO12, ECHO GPIO13 (divisor 1 kΩ/2 kΩ), OLED I²C SDA4/SCL15/RST16, botón PRG GPIO0, LED GPIO25 |
-| Consumo típico | ~0.045 A a 5 V (~0.24 W), pantalla apagada y modem sleep |
+| Consumo típico | 0.059 A a 5.2 V (0.31 W) en reposo con modem sleep; 0.160 A en 3.3.4 ([[medición|Consumo-y-Perfil-de-Corriente]]) |
 | Framework | Arduino-ESP32 2.0.9 (ESP-IDF 4.4), PlatformIO `espressif32@6.3.2` |
 | Almacenamiento | LittleFS de 1 MB (web + configuración), OTA con dos particiones de app |

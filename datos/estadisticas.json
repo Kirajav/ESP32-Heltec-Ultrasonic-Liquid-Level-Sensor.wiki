@@ -1,0 +1,111 @@
+{
+ "nuevo": {
+  "arranque, primeros 12 s": {
+   "mean": 0.09489056666666666,
+   "min": 0.02592,
+   "max": 0.21709,
+   "p95": 0.13511,
+   "n": 1200,
+   "v": 5.213831375,
+   "w": 0.4947434136781958
+  },
+  "reposo, radio despierta (descubrimiento ESP-NOW)": {
+   "mean": 0.12537961403508774,
+   "min": 0.12316,
+   "max": 0.17721,
+   "p95": 0.12927,
+   "n": 5700,
+   "v": 5.20467380877193,
+   "w": 0.6525599933223546
+  },
+  "reposo, modem sleep": {
+   "mean": 0.05889695926966292,
+   "min": 0.04361,
+   "max": 0.14007,
+   "p95": 0.12213,
+   "n": 1424,
+   "v": 5.222823462078652,
+   "w": 0.30760842071868627
+  },
+  "lectura del sensor (20 muestras, radio despierta)": {
+   "mean": 0.12409016666666667,
+   "min": 0.12366,
+   "max": 0.14107,
+   "p95": 0.12414,
+   "n": 600,
+   "v": 5.205247,
+   "w": 0.6459199677711667
+  },
+  "OLED encendida": {
+   "mean": 0.06437833198380566,
+   "min": 0.04386,
+   "max": 0.15129,
+   "p95": 0.12736,
+   "n": 1235,
+   "v": 5.220996251012146,
+   "w": 0.33611902993386467
+  },
+  "escaneo ESP-NOW (radio despierta)": {
+   "mean": 0.12336305076551168,
+   "min": 0.1218,
+   "max": 0.20239,
+   "p95": 0.12418,
+   "n": 6205,
+   "v": 5.205324456083804,
+   "w": 0.6421447051268258
+  }
+ },
+ "viejo_reposo": {
+  "mean": 0.15998870875,
+  "min": 0.13484,
+  "max": 0.18893,
+  "p95": 0.16176,
+  "n": 8000,
+  "v": 5.1938842275,
+  "w": 0.8309628309547163
+ },
+ "viejo_arranque": {
+  "mean": 0.12701589166666666,
+  "min": 0.0319,
+  "max": 0.24626,
+  "p95": 0.16475,
+  "n": 1200,
+  "v": 5.204562675,
+  "w": 0.6610621689001768
+ },
+ "lecturas_nuevo_s": [
+  17.98300004005432,
+  143.98300004005432,
+  269.9830000400543
+ ],
+ "lecturas_viejo_s": [
+  129.46000003814697
+ ],
+ "eventos_rel_reinicio": {
+  "inicio_eventos": -5.17,
+  "reinicio": 0.0,
+  "ping_icmp": 210.28,
+  "http_get_x5": 220.32,
+  "oled_on": 231.13,
+  "oled_off": 245.49,
+  "espnow_scan": 260.24,
+  "fin_fase_nuevo": 325.29,
+  "ota_old_fallido_inicio": 325.45,
+  "ota_old_fallido_fin": 326.09,
+  "sigue_3.4.0": 334.61,
+  "reinicio_extra_3.4.0": 339.88,
+  "ota_old_fallido2_inicio": 413.3,
+  "ota_old_fallido2_reinicio_3.4.0": 420.18,
+  "ota_old_inicio": 461.5,
+  "ota_old_fin": 479.99,
+  "old_arriba": 494.15,
+  "reinicio_old": 499.52,
+  "ping_icmp_old": 665.65,
+  "http_get_x5_old": 675.7,
+  "fin_fase_viejo": 691.03,
+  "ota_new_inicio": 691.2,
+  "ota_new_fin": 705.13,
+  "nuevo_arriba": 726.22,
+  "fin_eventos": 748.1
+ }
+}

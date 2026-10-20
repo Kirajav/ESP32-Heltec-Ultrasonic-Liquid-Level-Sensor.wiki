@@ -28,8 +28,8 @@ El modem sleep y ESP-NOW son incompatibles: con modem sleep la radio solo despie
 
 | Estado | Corriente aprox. a 5 V |
 |---|---|
-| Sin peers, modem sleep | ~0.045 A |
-| Ventana de descubrimiento o con peers (radio despierta) | ~0.11 A |
+| Sin peers, modem sleep | 0.059 A (medido) |
+| Ventana de descubrimiento o con peers (radio despierta) | 0.125 A (medido): 2.1 × el reposo |
 
 Detalle medido en [[Consumo y perfil de corriente|Consumo-y-Perfil-de-Corriente]].
 
