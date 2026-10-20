@@ -24,11 +24,11 @@ Termopar tipo K de varilla con un Fluke 179, apoyado en cada chip unos 3 minutos
 | ESP32-D0WDQ6 | 37.2 °C, subiendo lentamente | 29.1 °C, subiendo muy lentamente |
 | Flash Winbond 25Q32 | 33.1 °C, subiendo lentamente | 29.6 °C, subiendo muy lentamente |
 | CP2102 (USB-serial) | 35.0 °C, subiendo lentamente | 31.2 °C, estable |
-| Componente con manchas de flux (junto al cristal "A729N") | 29.7 °C, subiendo | — |
+| Componente con manchas de flux (junto al componente marcado "A729N") | 29.7 °C, subiendo | — |
 | ESP32 sobre el ambiente | **+16.0 °C** | **+6.4 °C** |
 | Sensación al tacto | el ESP32 "quema" | tibio |
 
-El componente manchado estaba más frío que el ESP32, así que no disipa de más: las manchas ámbar son residuo de flux de fábrica, no una quemadura. El sensor interno del ESP32 (`temp_c` en `/api/status`) tiene un desfase propio de cada chip; con 3.4.0 marca 30–39 °C según la actividad de la radio.
+El componente manchado estaba más frío que el ESP32, así que no disipa de más: las manchas ámbar son residuo de flux de fábrica, no una quemadura. El sensor interno del ESP32 (`temp_c` en `/api/status`) tiene un desfase propio de cada chip; con 3.4.0 marca 30–42 °C según la actividad de la radio (el máximo, justo después de un OTA).
 
 ### Voltaje
 
