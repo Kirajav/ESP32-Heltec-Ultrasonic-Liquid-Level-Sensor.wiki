@@ -7,12 +7,15 @@ Investigación del calentamiento del Heltec WiFi Kit 32 y medición, a 100 muest
 | | 3.3.4 | 3.4.0 | Cambio |
 |---|---|---|---|
 | Corriente promedio en reposo (5.2 V, OLED apagada) | **0.160 A** | **0.059 A** | **−63 %** (−101 mA) |
+| Lectura inicial en la pantalla del FNB58 (instante, OLED apagada) | 0.167 A · 5.175 V · 0.866 W | — | −65 % frente al promedio de 3.4.0 |
 | Potencia | 0.83 W | 0.31 W | −0.52 W |
 | Disipación del regulador lineal 3.3 V, (5.2 − 3.3) V × I | 0.30 W | 0.11 W | −63 % |
 | Superficie del ESP32 (termopar, ambiente 21–23 °C) | 37.2 °C y subiendo | 29.1 °C estable | ΔT sobre ambiente: 16 → 6 °C |
 | Memoria flash 25Q32 | 33.1 °C y subiendo | 29.6 °C | |
 | CP2102 (USB-serial) | 35.0 °C y subiendo | 31.2 °C | |
 | Al tacto | "quema" | tibio | |
+
+La lectura inicial y el promedio grabado de 3.3.4 coinciden en un ~4 %: con la radio siempre encendida, la corriente de ese firmware casi no varía. En 3.4.0 una lectura en pantalla engaña: casi siempre muestra la base (~0.047 A), mientras que el promedio, que incluye los despertares de la radio, es 0.059 A.
 
 ### Temperaturas medidas
 
@@ -34,6 +37,7 @@ El componente manchado estaba más frío que el ESP32, así que no disipa de má
 
 | | 3.3.4 | 3.4.0 |
 |---|---|---|
+| Lectura inicial en pantalla (instante) | 5.175 V con 0.167 A | — |
 | VBUS promedio en reposo (cargador de 5.2 V) | 5.194 V con 0.160 A | 5.223 V con 0.059 A |
 
 La caída de 29 mV entre los dos casos, con 101 mA de diferencia, equivale a ~0.29 Ω de resistencia en el cable, los conectores y el shunt del FNB58. Es despreciable para el ESP32, pero conviene tenerla en cuenta con cables largos, como el de un tinaco en la azotea.
