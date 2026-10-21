@@ -67,7 +67,7 @@ Para volver al portal: **doble reset** (dos pulsaciones de RST en menos de 10 s)
 | Dashboard | `http://[IP]/` |
 | Actualización OTA | `http://[IP]/update` |
 | WebSerial (consola) | `http://[IP]/webserial` |
-| Administración ESP-NOW | `http://[IP]/espnow-manager` |
+| ESP-NOW: modo, rol, clave, emparejar | `http://[IP]/espnow` (`/espnow-manager` redirige aquí) |
 | Dashboard multi-sensor | `http://[IP]/espnow_dashboard` |
 | Instalación (distancia cruda ~1/s) | `http://[IP]/instalacion` |
 

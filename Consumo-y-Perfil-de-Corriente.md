@@ -1,6 +1,6 @@
 # Consumo y perfil de corriente
 
-Investigación del calentamiento del Heltec WiFi Kit 32 y medición, a 100 muestras/s, de cuánto consume el ESP32 en cada proceso del firmware: arranque, WiFi, lectura del sensor, MQTT, ping, HTTP, OLED y ESP-NOW. Compara el firmware **3.3.4** con el **3.4.0**.
+Investigación del calentamiento del Heltec WiFi Kit 32 y medición, a 100 muestras/s, de cuánto consume el ESP32 en cada proceso del firmware: arranque, WiFi, lectura del sensor, MQTT, ping, HTTP, OLED y ESP-NOW. Compara el firmware **3.3.4** con el **3.4.0**. Al final, [cómo queda ESP-NOW en 3.5.0](#esp-now-en-350).
 
 ## Resultado
 
@@ -33,6 +33,8 @@ Termopar tipo K de varilla con un Fluke 179, apoyado en cada chip unos 3 minutos
 
 El componente manchado estaba más frío que el ESP32, así que no disipa de más: las manchas ámbar son residuo de flux de fábrica, no una quemadura. El sensor interno del ESP32 (`temp_c` en `/api/status`) tiene un desfase propio de cada chip; con 3.4.0 marca 30–42 °C según la actividad de la radio (el máximo, justo después de un OTA).
 
+En la segunda unidad (la de la azotea) el desfase es mucho mayor: con 3.4.2 y la radio siempre despierta (0.121 A), `temp_c` marcaba ~74 °C, mientras que el termopar medía **36.4 °C** en el ESP32, 31.8 °C en la flash Winbond y 32.2 °C en el CP2102. Es decir, unos **+37 °C** de error. Por eso `temp_c` solo sirve para comparar una misma unidad consigo misma.
+
 ### Voltaje
 
 | | 3.3.4 | 3.4.0 |
@@ -59,7 +61,7 @@ Las tres causas del calentamiento y sus correcciones:
    - Corrección: `delay(10)`.
 2. **`WiFi.setSleep(false)`** mantenía el receptor encendido de forma continua.
    - Corrección: `WIFI_PS_MIN_MODEM`.
-   - Se desactiva solo con peers ESP-NOW o durante la ventana de descubrimiento.
+   - En 3.4.x se desactivaba con peers ESP-NOW o durante la ventana de descubrimiento. Desde 3.5.0, solo en un receptor ESP-NOW activo o al emparejar ([abajo](#esp-now-en-350)).
 3. **CPU a 240 MHz** sin necesidad. Corrección: 80 MHz.
 
 ![Reposo 3.3.4 contra 3.4.0](https://raw.githubusercontent.com/wiki/Kirajav/ESP32-Heltec-Ultrasonic-Liquid-Level-Sensor/images/antes_vs_despues.svg)
@@ -110,8 +112,29 @@ En 3.3.4, ping y HTTP casi no se notaban (0.162 A contra 0.160 A de reposo) porq
 ### Consecuencias de diseño
 
 - **Lo que cuesta es la radio, no el sensor.** Bajar el intervalo de lectura casi no cambia el consumo mientras la radio esté en modem sleep.
-- **ESP-NOW con peers duplica el consumo**: el receptor tiene que estar despierto. Con varias unidades conviene decidir si vale la pena.
+- **Recibir por ESP-NOW duplica el consumo**: el receptor tiene que estar despierto. En 3.4.x eso aplicaba a todas las unidades con peers; desde 3.5.0 solo al receptor (ver abajo).
 - **La OLED es barata** (+6 mA), pero el auto-apagado sigue siendo útil por desgaste del panel.
+
+## ESP-NOW en 3.5.0
+
+En 3.4.1 y 3.4.2, cualquier peer ESP-NOW desactivaba el modem sleep. Con dos unidades emparejadas, **las dos** quedaban con la radio siempre despierta: el FNB58 marcaba 0.121 A constantes en la de la azotea, el mismo nivel que el reposo de 3.4.0 con la radio despierta (0.125 A grabados).
+
+Desde 3.5.0 el modem sleep vuelve a ser el estado normal:
+
+- En modo **Automático** (el predeterminado), ESP-NOW está apagado mientras hay WiFi.
+- Un **emisor** con ESP-NOW encendido conserva el modem sleep, porque enviar no requiere la radio despierta. Solo el **receptor** la mantiene despierta para escuchar.
+
+| Estado (5.2 V, OLED apagada) | Corriente | Fuente |
+|---|---|---|
+| Automático con WiFi, o ESP-NOW Apagado | 0.059 A | Promedio grabado de 3.4.0 en el mismo estado de radio (modem sleep) |
+| Emisor con ESP-NOW encendido (Manual), enviando | ≈0.05 A | Pantalla del FNB58: la base del modem sleep. 0 envíos fallidos |
+| Receptor con ESP-NOW encendido | ≈0.125 A | Promedio grabado de 3.4.0 con la radio despierta |
+| Ventana de emparejamiento (3 min) | ≈0.12 A | Pantalla del FNB58 |
+| 3.4.1–3.4.2 con peers, en cada unidad | 0.121 A constantes | Pantalla del FNB58 |
+
+Las cifras de pantalla son lecturas instantáneas: con modem sleep casi siempre muestran la base, no el promedio (ver arriba). Para 3.5.0 aún no hay grabación a 100 sps.
+
+Recomendación: el receptor debe ser la unidad conectada a un cargador y la remota, el emisor. Detalle en [[ESP-NOW]].
 
 ## Metodología
 

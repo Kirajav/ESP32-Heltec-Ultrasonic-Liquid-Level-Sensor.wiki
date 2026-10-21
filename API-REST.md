@@ -8,24 +8,29 @@ Disponibilidad por modo:
 
 Un endpoint llamado en el modo equivocado responde `404`.
 
+Los `POST` con cuerpo JSON aceptan el cuerpo partido en varios segmentos TCP, como lo mandan algunos navegadores. Antes de 3.5.0 se parseaba solo el primer trozo y la petición respondía `400` "JSON inválido".
+
 ## Estado y diagnóstico
 
 ### `GET /api/status` — ambos modos
 
 ```json
-{"mode":"sensor","wifi_connected":true,"ip":"192.168.1.82","ssid":"MiRed","status":"Apagado",
- "version":"3.4.0","temp_c":36.7,"cpu_mhz":80,"wifi_sleep":true,
- "espnow_discovery":false,"espnow_peers":false,"rssi":-49,"uptime_s":193,
- "heap":176528,"reset_reason":3}
+{"mode":"sensor","wifi_connected":true,"ip":"192.168.1.64","ssid":"MiRed","status":"Apagado",
+ "version":"3.5.0","temp_c":29.4,"cpu_mhz":80,"wifi_sleep":true,
+ "espnow_mode":"automatico","espnow_active":false,"espnow_pairing":false,"espnow_peers":true,
+ "rssi":-55,"uptime_s":818,"heap":171320,"reset_reason":3}
 ```
 
 | Campo | Significado |
 |---|---|
 | `status` | Pantalla OLED `Encendido` / `Apagado` |
-| `temp_c` | Sensor de temperatura interno del ESP32. **Absoluto impreciso** (desfase por chip); útil para comparar tendencias |
-| `wifi_sleep` | `true` = modem sleep activo (ahorro). `false` durante el descubrimiento ESP-NOW o con peers |
-| `espnow_discovery` / `espnow_peers` | Ventana de descubrimiento abierta / hay peers conocidos |
+| `temp_c` | Sensor de temperatura interno del ESP32. **Absoluto impreciso**: el desfase es propio de cada chip y en una unidad llegó a +37 °C. Sirve solo para comparar tendencias |
+| `wifi_sleep` | `true` = modem sleep activo (ahorro). `false` en un receptor con ESP-NOW encendido o durante el emparejamiento |
+| `espnow_mode` | `apagado`, `manual` o `automatico` |
+| `espnow_active` / `espnow_pairing` / `espnow_peers` | ESP-NOW encendido ahora / ventana de emparejamiento abierta / hay unidades emparejadas |
 | `reset_reason` | `esp_reset_reason()`: 1 = encendido, 3 = software (reinicio/OTA), 4 = pánico, 5–7 = watchdog, 9 = brownout |
+
+Desde 3.5.0, `espnow_discovery` se reemplaza por `espnow_mode`, `espnow_active` y `espnow_pairing`.
 
 En modo portal devuelve `{"mode":"portal","ap_active":true,"ap_ip":"192.168.1.1",...}`.
 
@@ -148,18 +153,47 @@ Campos: `brokerHost`, `brokerPort`, `username`, `password`, `deviceName` y `enab
 
 ## ESP-NOW
 
-| Endpoint | Body | Descripción |
+Modos, roles, emparejamiento y seguridad en [[ESP-NOW]]. Los cambios de configuración se aplican en el loop principal en el siguiente segundo.
+
+| Endpoint | Body / parámetros | Descripción |
 |---|---|---|
-| `GET /api/esp-now/status` | — | Rol, MAC, canal, peers y paquetes enviados/recibidos |
+| `GET /api/esp-now/status` | — | Estado completo (abajo). Nunca incluye la clave |
 | `GET /api/esp-now/info` | — | Versión, hostname, uptime y heap |
-| `POST /api/esp-now/scan` | — | Abre la **ventana de descubrimiento** de 3 min (radio despierta y PING cada 5 s) |
-| `POST /api/esp-now/connect` | `{"mac":"AA:BB:CC:DD:EE:FF"}` | Agrega un peer manualmente |
-| `POST /api/esp-now/disconnect` | `{"mac":"..."}` | Quita un peer |
-| `POST /api/esp-now/ping` | `{"mac":"..."}` | Envía PING |
-| `POST /api/esp-now/configure` | `{"role":"master"\|"slave","sensorName":"...","sendInterval":60000}` | Rol e identidad; se guarda y se respeta al arrancar |
-| `POST /api/esp-now/test` | — | Contadores |
-| `POST /api/esp-now/reset` | — | Reinicializa ESP-NOW |
-| `GET /multi-sensor-data` | — | Datos de los sensores remotos para el dashboard multi-sensor |
+| `POST /api/esp-now/configure` | `{"mode":"automatico","role":"emisor","key":"...","sensorName":"Azotea"}` | Todos los campos son opcionales. `mode`: `apagado`, `manual` o `automatico`. `role`: `emisor` o `receptor` (también `slave` / `master`). `key`: de 8 a 64 caracteres; vacía conserva la actual. `sensorName` (o `name`): hasta 31 caracteres. Un valor inválido responde `400` |
+| `POST /api/esp-now/pair` | — | Abre la **ventana de emparejamiento** de 3 min. Responde `409` si el modo es Apagado o falta la clave. `/api/esp-now/scan` es un alias |
+| `POST /api/esp-now/connect` | `{"mac":"AA:BB:CC:DD:EE:FF"}` | Agrega una unidad por MAC y la guarda. Sin la misma clave, sus tramas se siguen descartando |
+| `POST /api/esp-now/disconnect` | `{"mac":"..."}` | Quita una unidad y la borra de la configuración |
+| `POST /api/esp-now/ping` | `{"mac":"..."}` | Envía un PING autenticado. `503` si ESP-NOW está apagado |
+| `POST /api/esp-now/test` | `?kind=ping` (defecto), `replay`, `badkey` | Pruebas de filtrado: la otra unidad debe contar `replay` en `rx_replay` y `badkey` en `rx_bad_auth` |
+| `POST /api/esp-now/test` | `?kind=wifioff&s=N` (60–1800 s) | Caída de WiFi simulada: desconecta del router y bloquea los reintentos N segundos, para probar el respaldo Automático. La unidad no responde por HTTP mientras dura |
+| `POST /api/esp-now/reset` | — | Reinicializa ESP-NOW en el siguiente segundo |
+| `GET /multi-sensor-data` | — | Tinacos remotos (`slaves[]`: nombre, %, litros, distancia, RSSI, MAC y `online` / `warning` / `offline`) |
+
+### `GET /api/esp-now/status`
+
+```json
+{"esp_now_enabled":false,"active":false,"mode":"automatico","role":"receptor","name":"Laboratorio",
+ "key_set":true,"fallback":false,"radio_awake":false,"pairing":false,"pairing_remaining_s":0,
+ "mac_address":"AA:BB:CC:DD:EE:01","channel":10,"saved_channel":10,"wifi_connected":true,
+ "wifi_lost_s":0,"wifi_retry_paced":false,"wifi_mode":"STA","connected_peers":0,
+ "packets_sent":0,"packets_received":0,"last_activity":818474,
+ "peers":[{"mac":"AA:BB:CC:DD:EE:02","name":"Azotea","role":"emisor","last_seen_s":-1,"rx":0}],
+ "remote":[],
+ "stats":{"rx_ok":0,"rx_bad_auth":0,"rx_replay":0,"rx_unknown":0,"rx_malformed":0,
+          "rx_dropped":0,"tx_ok":0,"tx_fail":0}}
+```
+
+| Campo | Significado |
+|---|---|
+| `active` | ESP-NOW encendido ahora (según el modo y el WiFi) |
+| `key_set` | Hay clave guardada. La clave nunca se devuelve |
+| `fallback` | Automático encendió ESP-NOW porque falta el WiFi |
+| `radio_awake` | La radio está despierta para recibir (receptor activo o emparejamiento) |
+| `saved_channel` | Último canal del router, usado sin WiFi |
+| `wifi_lost_s` / `wifi_retry_paced` | Segundos sin WiFi / reintentos al router espaciados cada 60 s para no salir del canal |
+| `peers[]` | Unidades emparejadas. `last_seen_s` = −1 si no ha llegado ninguna trama desde el arranque |
+| `remote[]` | Lecturas vigentes de los tinacos remotos |
+| `stats` | Tramas aceptadas y descartadas por motivo; envíos con y sin ACK |
 
 ## Sistema
 
@@ -188,7 +222,9 @@ Campos: `brokerHost`, `brokerPort`, `username`, `password`, `deviceName` y `enab
 | Ruta | Descripción |
 |---|---|
 | `/` | Dashboard (modo sensor) o portal (modo AP) |
-| `/espnow-manager`, `/espnow_dashboard` | Administración ESP-NOW y dashboard multi-sensor |
+| `/espnow` | ESP-NOW: estado, modo, rol, nombre, clave, Emparejar, unidades emparejadas, tinacos remotos, contadores y pruebas. Embebida en el firmware |
+| `/espnow-manager` | Redirige a `/espnow` (desde 3.5.0) |
+| `/espnow_dashboard` | Dashboard multi-sensor (LittleFS) |
 | `/instalacion` | Modo instalación: distancia cruda grande a ~1 lectura/s, registro, botones para activar/salir y calibrar el fondo. Embebida en el firmware |
 | `/update` | ElegantOTA. API: `GET /ota/start?mode=fr&hash=<md5>` y `POST /ota/upload` (multipart `file`) |
 | `/webserial` | Consola remota. Ver [[Configuración|Configuracion]] |

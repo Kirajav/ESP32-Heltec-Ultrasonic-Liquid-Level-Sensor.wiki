@@ -21,6 +21,7 @@ Se configura desde el dashboard o el portal: IP del broker, puerto (1883), usuar
 | `nivel_tinaco/{mac}/cmd` | HA → ESP32 | — | `FILLING_ON` / `FILLING_OFF` (también acepta `ON` / `OFF`) |
 | `nivel_tinaco/{mac}/pump_state` | ESP32 → HA | sí | `ON` / `OFF`; vale `OFF` al conectar |
 | `homeassistant/<component>/nivel_tinaco_{mac}_<obj>/config` | ESP32 → HA | sí | Auto-Discovery |
+| `nivel_tinaco/{mac_remota}/espnow/state` | receptor → HA | no | Lectura de un tinaco remoto recibida por ESP-NOW (desde 3.5.0): `{"litros":"...","porcentaje":"...","distancia_cm":"..."}` |
 
 ### Payload de `state`
 
@@ -44,6 +45,15 @@ Todas se agrupan en un solo dispositivo con el nombre configurado.
 | Modo Instalacion | `binary_sensor` | — | `modo_instalacion` |
 | Señal WiFi | `sensor` | dBm · `signal_strength` | `rssi` |
 | Bomba de Agua | `switch` | — | `cmd` / `pump_state` |
+
+### Tinacos remotos (ESP-NOW, desde 3.5.0)
+
+Un **receptor** ESP-NOW en modo **Manual** y con WiFi publica cada tinaco remoto como un dispositivo aparte, `<nombre> (ESP-NOW)`, enlazado al receptor (`via_device`). Tiene tres entidades: Litros de Agua, Nivel (%) y Distancia, que leen `nivel_tinaco/{mac_remota}/espnow/state`.
+
+- Usan la disponibilidad del receptor y `expire_after` de 15 min: si dejan de llegar lecturas, pasan a no disponibles.
+- El discovery se publica una vez por conexión y por unidad remota.
+
+Ver [[ESP-NOW]].
 
 ## Switch "Bomba de Agua"
 

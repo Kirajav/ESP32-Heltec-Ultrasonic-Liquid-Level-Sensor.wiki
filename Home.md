@@ -2,7 +2,7 @@
 
 Firmware para medir el nivel de tinacos, cisternas y contenedores con un **Heltec WiFi Kit 32** y un sensor ultrasónico. Tiene dashboard web, portal cautivo, integración local con **Home Assistant** (MQTT con Auto-Discovery), comunicación **ESP-NOW** entre unidades y actualizaciones **OTA**.
 
-Versión documentada: **3.4.0**. Cambios por versión en el [CHANGELOG](https://github.com/Kirajav/ESP32-Heltec-Ultrasonic-Liquid-Level-Sensor/blob/main/CHANGELOG.md).
+Versión documentada: **3.5.0**. Cambios por versión en el [CHANGELOG](https://github.com/Kirajav/ESP32-Heltec-Ultrasonic-Liquid-Level-Sensor/blob/main/CHANGELOG.md).
 
 ## Contenido
 
@@ -12,9 +12,9 @@ Versión documentada: **3.4.0**. Cambios por versión en el [CHANGELOG](https://
 | [[Configuración|Configuracion]] | Portal cautivo, parámetros del sensor, zona horaria, comandos de WebSerial |
 | [[API REST|API-REST]] | Todos los endpoints HTTP con parámetros y respuestas |
 | [[MQTT y Home Assistant|MQTT-y-Home-Assistant]] | Entidades, topics, payloads, comando de la bomba |
-| [[ESP-NOW]] | Descubrimiento entre unidades, estructuras, costo energético |
+| [[ESP-NOW]] | Modos, emisor/receptor, emparejamiento con clave, respaldo sin WiFi, costo energético |
 | [[Sensor y filtro sigma|Sensor-y-Filtro-Sigma]] | Algoritmo de medición, ecos falsos, estabilidad, litros, detección de flujo |
-| [[Consumo y perfil de corriente|Consumo-y-Perfil-de-Corriente]] | Mediciones con FNIRSI FNB58 por proceso, antes y después de 3.4.0 |
+| [[Consumo y perfil de corriente|Consumo-y-Perfil-de-Corriente]] | Mediciones con FNIRSI FNB58 por proceso, antes y después de 3.4.0, y ESP-NOW en 3.5.0 |
 | [[Arquitectura y módulos|Arquitectura-y-Modulos]] | Clases, responsabilidades y funciones públicas |
 | [[Desarrollo]] | Build, pipeline web, tests, OTA desde línea de comandos |
 

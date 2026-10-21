@@ -5,12 +5,12 @@
 ```text
                           ┌──────────────────────────── AppManager (src/) ───────────────────────────┐
  setup()/loop() ───────▶  │ red (STA / portal AP) · web server · lectura del sensor · flujo · OLED     │
- (main.cpp, delay(10))    │ ventana ESP-NOW · modem sleep · historial · WebSerial · OTA                │
+ (main.cpp, delay(10))    │ modos ESP-NOW · modem sleep · historial · WebSerial · OTA                  │
                           └──┬──────────┬──────────────┬──────────────┬─────────────┬──────────────┬──┘
                              │          │              │              │             │              │
                     ApplicationConfig  SensorManager  DisplayManager  ESPNowManager  NTPTimeSync  HomeAssistantMQTT
-                    (5 dominios,       └ LiquidLevel  (OLED, PRG,     (broadcast,    (TZ, NTP)    (tarea FreeRTOS
-                     /config.json)       Sensor        LED, sleep)     PING, peers)                Core 0, PubSubClient)
+                    (5 dominios,       └ LiquidLevel  (OLED, PRG,     (tramas HMAC,  (TZ, NTP)    (tarea FreeRTOS
+                     /config.json)       Sensor        LED, sleep)     peers, cola)                Core 0, PubSubClient)
 ```
 
 ### Tareas FreeRTOS
@@ -33,7 +33,7 @@
 5. Crea `LiquidLevelSensor(12, 13)` y lo registra en `SensorManager`.
 6. `initializeNetwork()`: WiFi STA con las redes guardadas, o portal cautivo. En modo STA inicia mDNS, el web server, WebSerial y ElegantOTA, y activa el modem sleep.
 7. `NTPTimeSync`: zona horaria de la configuración y sincronización (hasta 10 s).
-8. ESP-NOW: identidad, rol y `initESPNow()`; abre la **ventana de descubrimiento** de 3 min.
+8. ESP-NOW: carga modo, rol, clave, canal guardado y unidades emparejadas. Ya no se inicia siempre: `updateEspNow()` lo enciende o apaga cada segundo según el modo y el WiFi (desde 3.5.0).
 9. Crea `HomeAssistantMQTT` y la tarea `HA_MQTT`, que conecta 5 s después.
 
 ## Módulos (`lib/`)
@@ -47,7 +47,7 @@ Fachada sobre cinco dominios que se guardan juntos en `/config.json`.
 | `NetworkConfig` | Redes WiFi (lista, predeterminada), hostname, SSID/clave del AP |
 | `SensorConfig` | Contenedor, modelo de sensor, intervalos, filtro sigma, zona horaria |
 | `MQTTConfig` | Broker, puerto, usuario, contraseña, nombre del dispositivo, habilitado |
-| `ESPNowConfig` | Identidad (ID y nombre automáticos por chip), rol master/slave |
+| `ESPNowConfig` | Identidad (ID y nombre automáticos por chip), modo (apagado/manual/automático), rol emisor/receptor, clave de emparejamiento, último canal y unidades emparejadas |
 | `HardwareBoardConfig` | Auto-sleep de la pantalla y otros parámetros de la placa |
 
 Métodos clave: `begin()`, `load()`, `save()`, `reset()`, `getXxxConfig()`, y atajos como `getMaxHeight()`, `getCapacity()`, `getMinDistance()`, `getAPSSID()`.
@@ -78,11 +78,16 @@ Envuelve la OLED de la librería Heltec (I²C a 400 kHz).
 
 | Método | Descripción |
 |---|---|
-| `initESPNow()` | `esp_now_init` + callbacks |
-| `broadcastData(SensorData)` | Difunde una lectura |
-| `broadcastPing()` · `scanForPeers()` | Descubrimiento (3.4.0) |
-| `addPeer` · `removePeer` · `hasPeers` · `getConnectedSensors` · `clearOldSensors` | Peers y sensores remotos |
-| `broadcastTimeSync` · `sendCommand` · `sendCommandToAll` | Hora y comandos |
+| `initESPNow()` · `deinitESPNow()` | `esp_now_init` + callbacks / apagado |
+| `loop()` | Procesa la cola de recepción y el emparejamiento en el contexto del loop principal. El callback de la radio solo encola |
+| `setKey()` · `setIdentity()` · `setPairedPeers()` | Clave (derivada a la clave HMAC), nombre/ID/rol y tabla de unidades guardadas |
+| `startPairing()` · `stopPairing()` | Ventana de emparejamiento (`HELLO` cada 3 s) |
+| `sendSensorToPeers()` · `sendPing()` · `pingAll()` | Envío autenticado (unicast con ACK) |
+| `testReplayLast()` · `testBadKey()` | Pruebas de filtrado |
+| `addPeerManual` · `removePeer` · `hasPeers` · `getConnectedSensors` · `clearOldSensors` | Unidades y tinacos remotos |
+| `getStats()` · `peersToJson` · `sensorsToJson` · `statsToJson` | Contadores y JSON para la API |
+
+La tabla de unidades, la secuencia y la clave van protegidas con un mutex recursivo. En 3.5.0 se quitó el TimeSync, que mandaba `millis()` como hora y nadie usaba.
 
 Detalle del protocolo en [[ESP-NOW]].
 
@@ -121,6 +126,9 @@ Entidades y topics en [[MQTT y Home Assistant|MQTT-y-Home-Assistant]].
 | `updateSensorDisplay(force)` | Redibujo parcial de la OLED (solo campos cambiados) |
 | `detectFlowState()` | Llenado o vaciado sobre las últimas 10 lecturas |
 | `updateHAData()` · `handleHACommand()` | Publicación MQTT y comandos de la bomba |
-| `updateWiFiPowerSave()` · `openEspNowDiscovery()` | Modem sleep según ESP-NOW (3.4.0) |
+| `updateWiFiPowerSave()` | Modem sleep, salvo en un receptor ESP-NOW activo o al emparejar (3.5.0) |
+| `updateEspNow()` · `updateWiFiReconnect()` | Máquina de estados de ESP-NOW (cada 1 s) y reintentos al router espaciados sin WiFi |
+| `queueEspNowRequest()` · `processEspNowRequests()` · `applyEspNowConfig()` | Cambios desde la web, aplicados en el loop principal |
+| `espNowStatusJson()` | `GET /api/esp-now/status` |
 | `addSensorHistoryEntry()` | Buffer circular de 60 lecturas |
 | `mqttTaskFunc()` | Cuerpo de la tarea `HA_MQTT` |
